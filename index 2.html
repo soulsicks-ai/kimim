@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Stundenliste">
+    <meta name="theme-color" content="#d4a5ff">
+    <meta name="description" content="Stundenliste - Saat Takip Uygulaması">
+    
+    <link rel="manifest" href="data:application/manifest+json,{
+        %22name%22:%22Stundenliste - Saat Takip%22,
+        %22short_name%22:%22Stundenliste%22,
+        %22description%22:%22Öğretmen ve eğitim çalışanları için saat takip uygulaması%22,
+        %22start_url%22:%22/%22,
+        %22display%22:%22standalone%22,
+        %22background_color%22:%22%23ffffff%22,
+        %22theme_color%22:%22%23d4a5ff%22,
+        %22scope%22:%22/%22,
+        %22icons%22:[
+            {
+                %22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%23d4a5ff' width='192' height='192' rx='40'/%3E%3Ctext x='50%25' y='50%25' font-size='100' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'%3E📋%3C/text%3E%3C/svg%3E%22,
+                %22sizes%22:%22192x192%22,
+                %22type%22:%22image/svg+xml%22,
+                %22purpose%22:%22any%22
+            }
+        ]
+    }">
+    
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect fill='%23d4a5ff' width='180' height='180' rx='45'/%3E%3Ctext x='50%25' y='50%25' font-size='90' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'%3E📋%3C/text%3E%3C/svg%3E">
+    
+    <title>Stundenliste</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            background: linear-gradient(135deg, #f5e6ff 0%, #ffe6f0 100%);
+            min-height: 100vh;
+            padding: 0;
+            padding-top: max(20px, env(safe-area-inset-top));
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 15px;
+            padding-bottom: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 10px;
+        }
+
+        .header-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 34px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d4a5ff 0%, #ff6b9d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-subtitle {
+            color: #666;
+            font-size: 13px;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 40px rgba(212, 165, 255, 0.15);
+            border: 1px solid rgba(212, 165, 255, 0.1);
+        }
+
+        .card h2, .card h3 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            color: #d4a5ff;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 12px;
+            color: #666;
+            display: block;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #f0e6ff;
+            border-radius: 14px;
+            font-size: 16px;
+            font-family: inherit;
+            background: #fafbff;
+            color: #333;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #d4a5ff;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(212, 165, 255, 0.1);
+        }
+
+        select {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4a5ff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 18px;
+            padding-right: 42px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        button {
+            padding: 16px;
+            border: none;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d4a5ff 0%, #ff6b9d 100%);
+            color: white;
+            box-shadow: 0 8px 24px rgba(212, 165, 255, 0.3);
+        }
+
+        .btn-primary.btn-export {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a8a0 100%);
+            box-shadow: 0 8px 24px rgba(78, 205, 196, 0.3);
+            margin-top: 0;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+            box-shadow: 0 4px 12px rgba(212, 165, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f8d7f0 0%, #f0e6ff 100%);
+            color: #d4a5ff;
+            border: 2px solid #e8c5e5;
+            font-weight: 700;
+        }
+
+        .btn-secondary:active {
+            background: linear-gradient(135deg, #f0c5e8 0%, #e8deff 100%);
+        }
+
+        .btn-export {
+            color: white;
+        }
+
+        .btn-export:active {
+            transform: scale(0.97);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #a8e6cf 0%, #56c596 100%);
+            color: white;
+            flex: 1;
+            padding: 10px;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(168, 230, 207, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff9999 0%, #ff6b6b 100%);
+            color: white;
+            flex: 1;
+            padding: 10px;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #d4a5ff 0%, #ff6b9d 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(212, 165, 255, 0.2);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.95;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+        }
+
+        .entry {
+            padding: 18px;
+            border-left: 5px solid #d4a5ff;
+            background: linear-gradient(135deg, #fafbff 0%, #f5e6ff 100%);
+            margin-bottom: 14px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            box-shadow: 0 4px 12px rgba(212, 165, 255, 0.1);
+        }
+
+        .entry-content {
+            flex: 1;
+        }
+
+        .entry-date {
+            font-weight: 700;
+            color: #d4a5ff;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .entry-time {
+            color: #666;
+            font-size: 14px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .entry-school {
+            font-weight: 700;
+            color: #333;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        .entry-note {
+            color: #999;
+            font-size: 13px;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .entry-actions {
+            display: flex;
+            gap: 8px;
+            flex-direction: column;
+        }
+
+        .entry-actions button {
+            width: 100%;
+        }
+
+        .entries-list {
+            max-height: 600px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #ccc;
+        }
+
+        .empty-state-icon {
+            font-size: 72px;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+
+        .empty-state-text {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .filter-group {
+            margin-bottom: 16px;
+        }
+
+        .filter-group select {
+            width: 100%;
+        }
+
+        /* Bahçe Animasyonu */
+        .garden-particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 32px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translate(0, 0) scale(1) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes floatAround {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        @keyframes bloom {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0;
+            }
+        }
+
+        .garden-particle.flower {
+            animation: bloom 2.5s ease-out forwards;
+        }
+
+        .garden-particle.flying {
+            animation: floatAround 3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        .garden-particle.floating {
+            animation: floatUp 2.8s ease-in forwards;
+        }
+
+        /* Giriş Animasyonu */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .card {
+            animation: slideUp 0.6s ease-out backwards;
+        }
+
+        .card:nth-child(2) {
+            animation-delay: 0.1s;
+        }
+
+        .card:nth-child(3) {
+            animation-delay: 0.2s;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-top: max(10px, env(safe-area-inset-top));
+                padding-bottom: max(10px, env(safe-area-inset-bottom));
+            }
+
+            .container {
+                padding: 0 12px;
+            }
+
+            .card {
+                padding: 20px;
+                border-radius: 18px;
+            }
+
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .header-icon {
+                font-size: 40px;
+            }
+
+            .button-group {
+                gap: 10px;
+            }
+
+            button {
+                padding: 14px;
+                font-size: 14px;
+            }
+
+            input, select, textarea {
+                font-size: 16px;
+                padding: 12px 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">📋</div>
+            <h1>Stundenliste</h1>
+            <div class="header-subtitle">Kiymet Önder</div>
+        </div>
+
+        <div class="card">
+            <h2>✨ Neue Eintrag</h2>
+
+            <div class="form-group">
+                <label for="date">📅 Datum</label>
+                <input type="date" id="date">
+            </div>
+
+            <div class="form-group">
+                <label for="start">🕐 Von</label>
+                <input type="time" id="start">
+            </div>
+
+            <div class="form-group">
+                <label for="end">🕑 Bis</label>
+                <input type="time" id="end">
+            </div>
+
+            <div class="form-group">
+                <label for="school">🏫 Schule</label>
+                <select id="school" title="VS Schwefel Hohenems - Automatische Benachrichtigung aktiviert">
+                    <option value="">-- Wählen Sie --</option>
+                    <option>VS Markt</option>
+                    <option>SMS Markt</option>
+                    <option>VS Herrenried</option>
+                    <option>MS Herrenried</option>
+                    <option selected>VS Schwefel</option>
+                    <option>VS Reute</option>
+                    <option>Vorbereitung</option>
+                    <option>Krank</option>
+                </select>
+                <div style="font-size: 12px; color: #d4a5ff; margin-top: 8px; text-align: center;">📍 Hohenems, Vorarlberg</div>
+            </div>
+
+            <div class="form-group">
+                <label for="note">💬 Bemerkung</label>
+                <textarea id="note" placeholder="Notizen hinzufügen..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="saveEntry()">💾 Speichern</button>
+                <button class="btn-secondary" onclick="clearForm()">🔄 Löschen</button>
+                <button class="btn-primary btn-export" onclick="exportToExcel()">📊 Excel</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📊 Übersicht</h3>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEntries">0</div>
+                    <div class="stat-label">Einträge</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalHours">0h</div>
+                    <div class="stat-label">Stunden</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>📍 Konum Hizmetleri</h3>
+            <p style="color: #666; font-size: 14px; margin-bottom: 16px;">
+                🏫 VS Schwefel Hohenems'e geldiğinizde otomatik başlama animasyonu aktif olur.
+            </p>
+            <button class="btn-primary" onclick="requestLocationPermission()" style="margin: 0;">
+                📍 Konum İzni Ver
+            </button>
+        </div>
+            
+            <div class="filter-group">
+                <select id="filterSchool" onchange="filterEntries()">
+                    <option value="">-- Alle Schulen --</option>
+                    <option>VS Markt</option>
+                    <option>SMS Markt</option>
+                    <option>VS Herrenried</option>
+                    <option>MS Herrenried</option>
+                    <option>VS Schwefel</option>
+                    <option>VS Reute</option>
+                    <option>Vorbereitung</option>
+                    <option>Krank</option>
+                </select>
+            </div>
+
+            <div class="entries-list" id="entries"></div>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker kaydı
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript,' + encodeURIComponent(`
+                self.addEventListener('install', event => {
+                    self.skipWaiting();
+                });
+                
+                self.addEventListener('activate', event => {
+                    event.waitUntil(clients.claim());
+                });
+                
+                self.addEventListener('fetch', event => {
+                    event.respondWith(fetch(event.request).catch(() => {
+                        return new Response('Offline');
+                    }));
+                });
+            `));
+        }
+
+        // Tarih otomatik set et
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Saatleri hesapla
+        function calculateHours(start, end) {
+            const [startH, startM] = start.split(':').map(Number);
+            const [endH, endM] = end.split(':').map(Number);
+            
+            const startMinutes = startH * 60 + startM;
+            const endMinutes = endH * 60 + endM;
+            
+            let difference = endMinutes - startMinutes;
+            if (difference < 0) difference += 24 * 60;
+            
+            return (difference / 60).toFixed(1);
+        }
+
+        // Tarihi formatla
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('de-DE', {
+                weekday: 'short',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+        }
+
+        // Bahçe Animasyonu - Çiçekler, Kelebekler, Arılar, Kuşlar
+        function createGardenAnimation() {
+            const particles = [
+                // Çiçekler
+                { emoji: '🌸', type: 'flower' },
+                { emoji: '🌼', type: 'flower' },
+                { emoji: '🌺', type: 'flower' },
+                { emoji: '🌷', type: 'flower' },
+                { emoji: '🌻', type: 'flower' },
+                // Böcekler
+                { emoji: '🦋', type: 'flying' },
+                { emoji: '🐝', type: 'flying' },
+                { emoji: '🐛', type: 'flying' },
+                // Kuşlar
+                { emoji: '🐦', type: 'flying' },
+                { emoji: '🦅', type: 'flying' },
+                // Yapraklar
+                { emoji: '🍃', type: 'floating' },
+                { emoji: '🍂', type: 'floating' },
+                // Güneş ve gökkuşağı
+                { emoji: '☀️', type: 'flower' },
+                { emoji: '⭐', type: 'floating' },
+            ];
+
+            // 60 parçacık oluştur (daha çok, tüm alana yayılsın)
+            for (let i = 0; i < 60; i++) {
+                const particle = particles[Math.floor(Math.random() * particles.length)];
+                const element = document.createElement('div');
+                element.className = `garden-particle ${particle.type}`;
+                element.textContent = particle.emoji;
+
+                // Tüm ekrana rastgele başla
+                const startX = Math.random() * window.innerWidth;
+                const startY = Math.random() * window.innerHeight;
+
+                element.style.left = startX + 'px';
+                element.style.top = startY + 'px';
+
+                // Rastgele yöne hareket (tüm yönlere)
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 150 + Math.random() * 250;
+                let tx = Math.cos(angle) * velocity + (Math.random() - 0.5) * 150;
+                let ty = Math.sin(angle) * velocity + (Math.random() - 0.5) * 150;
+                
+                // Daha geniş dağılım
+                tx += (Math.random() - 0.5) * 300;
+                ty -= Math.abs(Math.random() * 300); // Yukarıya ve dışarıya
+
+                element.style.setProperty('--tx', tx + 'px');
+                element.style.setProperty('--ty', ty + 'px');
+
+                document.body.appendChild(element);
+
+                // Animasyon süresine göre kaldır
+                const duration = particle.type === 'flower' ? 2500 : particle.type === 'flying' ? 3000 : 2800;
+                setTimeout(() => element.remove(), duration);
+            }
+        }
+
+        // Konum izni iste
+        function requestLocationPermission() {
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        alert('✅ Konum izni verildi! Artık VS Schwefel\'e geldiğinizde otomatik başlayacak.');
+                        startLocationTracking();
+                    },
+                    (error) => {
+                        if (error.code === error.PERMISSION_DENIED) {
+                            alert('❌ Konum izni reddedildi. Ayarlardan etkinleştirin.');
+                        } else {
+                            alert('⚠️ Konum alınamadı. Lütfen GPS\'i açın ve tekrar deneyin.');
+                        }
+                    }
+                );
+            } else {
+                alert('⚠️ Tarayıcınız konum hizmetini desteklemiyor.');
+            }
+        }
+        const VS_SCHWEFEL_LAT = 47.5496; // VS Schwefel Hohenems koordinatları
+        const VS_SCHWEFEL_LNG = 9.6832;
+        const GEOFENCE_RADIUS = 200; // 200 metre içinde
+        let locationCheckInterval = null;
+        let isAtLocation = false;
+
+        // Konum izni iste ve kontrol et
+        function startLocationTracking() {
+            if ('geolocation' in navigator) {
+                // Sürekli konum takibi
+                locationCheckInterval = setInterval(() => {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            const userLat = position.coords.latitude;
+                            const userLng = position.coords.longitude;
+
+                            // Mesafe hesapla (Haversine formülü)
+                            const distance = calculateDistance(
+                                VS_SCHWEFEL_LAT,
+                                VS_SCHWEFEL_LNG,
+                                userLat,
+                                userLng
+                            );
+
+                            // 200 metre içinde mi?
+                            if (distance < GEOFENCE_RADIUS && !isAtLocation) {
+                                isAtLocation = true;
+                                showLocationNotification();
+                                createGardenAnimation();
+                                setTimeout(() => createGardenAnimation(), 600);
+                            } else if (distance >= GEOFENCE_RADIUS) {
+                                isAtLocation = false;
+                            }
+                        },
+                        (error) => {
+                            console.log('Konum erişimi başarısız:', error.message);
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 10000,
+                            maximumAge: 5000
+                        }
+                    );
+                }, 10000); // Her 10 saniyede kontrol et
+            }
+        }
+
+        // Haversine formülü ile mesafe hesapla
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371000; // Dünya yarıçapı (metre)
+            const φ1 = (lat1 * Math.PI) / 180;
+            const φ2 = (lat2 * Math.PI) / 180;
+            const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+            const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+
+            const a =
+                Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+                Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+            return R * c; // Mesafe metre cinsinden
+        }
+
+        // Konum bildirimi göster
+        function showLocationNotification() {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: linear-gradient(135deg, #d4a5ff 0%, #ff6b9d 100%);
+                color: white;
+                padding: 30px 40px;
+                border-radius: 20px;
+                box-shadow: 0 20px 60px rgba(212, 165, 255, 0.4);
+                z-index: 10000;
+                text-align: center;
+                font-size: 18px;
+                font-weight: 700;
+                animation: slideUp 0.6s ease-out;
+            `;
+            notification.innerHTML = `
+                <div style="font-size: 48px; margin-bottom: 15px;">🎉</div>
+                <div>Willkommen in VS Schwefel!</div>
+                <div style="font-size: 14px; margin-top: 10px; opacity: 0.9;">Die Stundenliste ist bereit!</div>
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translate(-50%, -50%) scale(0.8)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Sayfa yüklenince konum takibini başlat
+        window.addEventListener('load', () => {
+            // Normal animasyon
+            createGardenAnimation();
+            setTimeout(() => createGardenAnimation(), 600);
+
+            // Konum takibi başlat
+            startLocationTracking();
+        });
+
+        // Girdi kaydedilince animasyon
+        function saveEntry() {
+            const date = document.getElementById('date').value;
+            const start = document.getElementById('start').value;
+            const end = document.getElementById('end').value;
+            const school = document.getElementById('school').value;
+            const note = document.getElementById('note').value;
+
+            if (!date || !start || !end || !school) {
+                alert('Bitte füllen Sie alle erforderlichen Felder aus');
+                return;
+            }
+
+            const entries = JSON.parse(localStorage.getItem('entries') || '[]');
+
+            entries.push({
+                id: Date.now(),
+                date,
+                start,
+                end,
+                school,
+                note
+            });
+
+            localStorage.setItem('entries', JSON.stringify(entries));
+
+            // Bahçe animasyonu
+            createGardenAnimation();
+
+            clearForm();
+            loadEntries();
+            updateStats();
+        }
+
+        // Girdileri yükle
+        function loadEntries() {
+            const entries = JSON.parse(localStorage.getItem('entries') || '[]');
+            entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+            displayEntries(entries);
+        }
+
+        // Girdileri göster
+        function displayEntries(entries) {
+            const entriesDiv = document.getElementById('entries');
+            
+            if (entries.length === 0) {
+                entriesDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <div class="empty-state-text">Keine Einträge gefunden</div>
+                    </div>
+                `;
+                return;
+            }
+
+            entriesDiv.innerHTML = entries.map(entry => {
+                const hours = calculateHours(entry.start, entry.end);
+                return `
+                    <div class="entry">
+                        <div class="entry-content">
+                            <div class="entry-date">${formatDate(entry.date)}</div>
+                            <div class="entry-time">🕐 ${entry.start} - ${entry.end}</div>
+                            <div class="entry-school">🏫 ${entry.school}</div>
+                            <div style="color: #d4a5ff; font-weight: 700; margin-top: 8px; font-size: 15px;">⏱️ ${hours} Stunden</div>
+                            ${entry.note ? `<div class="entry-note">💬 ${entry.note}</div>` : ''}
+                        </div>
+                        <div class="entry-actions">
+                            <button class="btn-edit" onclick="editEntry(${entry.id})">✏️ Edit</button>
+                            <button class="btn-danger" onclick="deleteEntry(${entry.id})">🗑️ Del</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Girdi sil
+        function deleteEntry(id) {
+            if (!confirm('Eintrag löschen?')) return;
+            
+            let entries = JSON.parse(localStorage.getItem('entries') || '[]');
+            entries = entries.filter(e => e.id !== id);
+            localStorage.setItem('entries', JSON.stringify(entries));
+            loadEntries();
+            updateStats();
+        }
+
+        // Girdi düzenle
+        function editEntry(id) {
+            const entries = JSON.parse(localStorage.getItem('entries') || '[]');
+            const entry = entries.find(e => e.id === id);
+            
+            if (entry) {
+                document.getElementById('date').value = entry.date;
+                document.getElementById('start').value = entry.start;
+                document.getElementById('end').value = entry.end;
+                document.getElementById('school').value = entry.school;
+                document.getElementById('note').value = entry.note;
+                deleteEntry(id);
+                document.getElementById('date').focus();
+            }
+        }
+
+        // Formu temizle
+        function clearForm() {
+            document.getElementById('date').valueAsDate = new Date();
+            document.getElementById('start').value = '';
+            document.getElementById('end').value = '';
+            document.getElementById('school').value = '';
+            document.getElementById('note').value = '';
+        }
+
+        // İstatistikleri güncelle
+        function updateStats() {
+            const entries = JSON.parse(localStorage.getItem('entries') || '[]');
+            const totalEntries = entries.length;
+            const totalHours = entries.reduce((sum, entry) => {
+                return sum + parseFloat(calculateHours(entry.start, entry.end));
+            }, 0);
+
+            document.getElementById('totalEntries').textContent = totalEntries;
+            document.getElementById('totalHours').textContent = totalHours.toFixed(1) + 'h';
+        }
+
+        // Okula göre filtrele
+        function filterEntries() {
+            const selectedSchool = document.getElementById('filterSchool').value;
+            let entries = JSON.parse(localStorage.getItem('entries') || '[]');
+            
+            entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (selectedSchool) {
+                entries = entries.filter(entry => entry.school === selectedSchool);
+            }
+            
+            displayEntries(entries);
+        }
+
+        // Excel'e aktar (Profesyonel CSV - Düzeltilmiş)
+        function exportToExcel() {
+            const entries = JSON.parse(localStorage.getItem('entries') || '[]');
+            entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            if (entries.length === 0) {
+                alert('Keine Einträge zum Exportieren!');
+                return;
+            }
+
+            let csvContent = '\ufeff'; // BOM for UTF-8 Excel
+            
+            // Header sektion
+            csvContent += 'STUNDENLISTE - SCHULERBETREUUNG\n';
+            csvContent += '========================================\n';
+            csvContent += 'Lehr-/Betreuungsperson,Kiymet Önder\n';
+            csvContent += 'Exportiert am,' + new Date().toLocaleDateString('de-DE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + '\n';
+            csvContent += 'Uhrzeit,' + new Date().toLocaleTimeString('de-DE') + '\n';
+            csvContent += '========================================\n\n';
+
+            const headers = [
+                'Datum',
+                'Von',
+                'Bis',
+                'Bemerkung',
+                'VS Markt',
+                'SMS Markt',
+                'VS Herrenried',
+                'MS Herrenried',
+                'VS Schwefel',
+                'VS Reute',
+                'Vorbereitung',
+                'Krank',
+                'Gesamtstunden'
+            ];
+
+            csvContent += headers.join(',') + '\n';
+
+            let totalHours = 0;
+            let schoolTotals = {
+                'VS Markt': 0,
+                'SMS Markt': 0,
+                'VS Herrenried': 0,
+                'MS Herrenried': 0,
+                'VS Schwefel': 0,
+                'VS Reute': 0,
+                'Vorbereitung': 0,
+                'Krank': 0
+            };
+
+            entries.forEach(entry => {
+                const hours = parseFloat(calculateHours(entry.start, entry.end));
+                totalHours += hours;
+                
+                const schools = {
+                    'VS Markt': '',
+                    'SMS Markt': '',
+                    'VS Herrenried': '',
+                    'MS Herrenried': '',
+                    'VS Schwefel': '',
+                    'VS Reute': '',
+                    'Vorbereitung': '',
+                    'Krank': ''
+                };
+                
+                schools[entry.school] = hours;
+                schoolTotals[entry.school] += hours;
+
+                const row = [
+                    entry.date,
+                    entry.start,
+                    entry.end,
+                    entry.note ? '"' + entry.note.replace(/"/g, '""') + '"' : '',
+                    schools['VS Markt'] || '',
+                    schools['SMS Markt'] || '',
+                    schools['VS Herrenried'] || '',
+                    schools['MS Herrenried'] || '',
+                    schools['VS Schwefel'] || '',
+                    schools['VS Reute'] || '',
+                    schools['Vorbereitung'] || '',
+                    schools['Krank'] || '',
+                    hours
+                ];
+
+                csvContent += row.join(',') + '\n';
+            });
+
+            // Gesamttotale
+            csvContent += '\n';
+            csvContent += '========================================\n';
+            csvContent += 'GESAMTTOTALE\n';
+            csvContent += '========================================\n';
+            const totalRow = [
+                'ZUSAMMENFASSUNG',
+                '',
+                '',
+                '',
+                schoolTotals['VS Markt'] || '',
+                schoolTotals['SMS Markt'] || '',
+                schoolTotals['VS Herrenried'] || '',
+                schoolTotals['MS Herrenried'] || '',
+                schoolTotals['VS Schwefel'] || '',
+                schoolTotals['VS Reute'] || '',
+                schoolTotals['Vorbereitung'] || '',
+                schoolTotals['Krank'] || '',
+                totalHours.toFixed(1)
+            ];
+            csvContent += totalRow.join(',') + '\n';
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Stundenliste_Kiymet_Önder_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Başlat
+        loadEntries();
+        updateStats();
+    </script>
+</body>
+</html>
